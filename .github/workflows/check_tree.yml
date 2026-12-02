@@ -1,0 +1,21 @@
+name: Verification Arborescence
+on:
+  pull_request:
+    branches:
+      - qualite-de-code
+jobs:
+  check-tree:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+      - name: Verifier arborescence et extensions
+        run: |
+          for dir in "site" "site/img" "site/css" "site/js" "src"; do
+            [ -d "$dir" ] || { echo "Dossier manquant: $dir"; exit 1; }
+          done
+          [ -z "$(find site -maxdepth 1 -type f ! \( -name "*.html" -o -name "*.php" \))" ] || { echo "Erreur extension dans site/"; exit 1; }
+          [ -z "$(find site/img -type f ! \( -name "*.png" -o -name "*.jpg" \))" ] || { echo "Erreur extension dans site/img/"; exit 1; }
+          [ -z "$(find site/css -type f ! -name "*.css")" ] || { echo "Erreur extension dans site/css/"; exit 1; }
+          [ -z "$(find site/js -type f ! -name "*.js")" ] || { echo "Erreur extension dans site/js/"; exit 1; }
+          echo "Arborescence et extensions valides !"
