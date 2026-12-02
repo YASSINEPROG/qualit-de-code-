@@ -1,25 +1,20 @@
 name: Verification PHPCS
-
 on:
   push:
   pull_request:
     branches:
       - main
-
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
       - name: Afficher les fichiers avant checkout
         run: ls -la
-
       - name: Checkout du code
         uses: actions/checkout@v4
-
       - name: Afficher les fichiers apres checkout
         run: ls -la
-
-      - name: Installer et lancer PHPCS (norme par defaut PEAR)
+      - name: Installer et lancer PHPCS
         run: |
           curl -OL https://phars.phpcodesniffer.com/phpcs.phar
           php phpcs.phar src/MesDates.php
