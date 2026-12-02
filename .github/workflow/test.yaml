@@ -1,0 +1,13 @@
+name: Test de mon action
+
+on:
+  push:
+    branches:
+      - mes-dates
+
+jobs:
+  afficher-fichiers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Afficher les fichiers
+        run: ls
