@@ -27,3 +27,35 @@ jobs:
 
       - name: Lint PSR1 et PSR12
         run: php phpcs.phar --standard=PSR1,PSR12 src public
+
+  # TD7 : tests unitaires + rapport de couverture
+  tests:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: xdebug
+          tools: composer
+
+      - run: composer install --no-interaction --no-progress
+
+      - name: Tests PHPUnit et couverture
+        run: vendor/bin/phpunit --testdox --coverage-text --coverage-html coverage --coverage-clover coverage/clover.xml --log-junit coverage/junit.xml
+
+      - name: Exiger 100 % de couverture sur src/
+        run: |
+          php -r '$m = simplexml_load_file("coverage/clover.xml")->project->metrics;
+            $taux = 100 * (int) $m["coveredstatements"] / max(1, (int) $m["statements"]);
+            echo "Couverture des instructions de src/ : $taux %\n";
+            exit($taux < 100 ? 1 : 0);'
+
+      - name: Publier le rapport de couverture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-couverture
+          path: coverage/

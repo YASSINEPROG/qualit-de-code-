@@ -1,1 +1,6 @@
 qualit--de-code/
+/vendor/
+/node_modules/
+/coverage/
+/.phpunit.cache/
+/screenshots/
