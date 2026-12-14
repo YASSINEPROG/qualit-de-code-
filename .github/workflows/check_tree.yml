@@ -1,0 +1,32 @@
+name: Verification arborescence
+
+on:
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  check-tree:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Verifier les dossiers obligatoires
+        run: |
+          for dir in site site/img site/css site/js src; do
+            if [ ! -d "$dir" ]; then echo "::error::Dossier manquant : $dir"; exit 1; fi
+          done
+          echo "Arborescence OK"
+
+      # Echoue si un fichier n'a pas une extension autorisee dans son dossier.
+      - name: Verifier les extensions
+        run: |
+          check() {
+            bad=$(find "$1" $2 -type f ! -regex "$3")
+            if [ -n "$bad" ]; then echo "::error::Fichiers interdits dans $1 :"; echo "$bad"; exit 1; fi
+          }
+          check site    "-maxdepth 1" '.*\.\(html\|php\)'
+          check site/img ""           '.*\.\(png\|jpg\)'
+          check site/css ""           '.*\.css'
+          check site/js  ""           '.*\.js'
+          echo "Extensions OK"
