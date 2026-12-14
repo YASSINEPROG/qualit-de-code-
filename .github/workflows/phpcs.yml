@@ -1,18 +1,29 @@
-name: Action TD5
+name: Lint TD5-TD6
+
 on:
   push:
   pull_request:
-    branches:
-      - main
+    branches: [main, master]
+
 jobs:
-  job1:
+  lint:
     runs-on: ubuntu-latest
     steps:
+      - name: Lister les fichiers (avant checkout)
+        run: ls -la
+
       - name: Checkout du code
         uses: actions/checkout@v4
-      - name: Lister les fichiers
+
+      - name: Lister les fichiers (après checkout)
         run: ls -la
-      - name: Lint avec phpcs
-        run: |
-          curl -OL https://phars.phpcodesniffer.com/phpcs.phar
-          php phpcs.phar src/MesDates.php
+
+      - name: Installer PHP_CodeSniffer
+        run: curl -sSL -o phpcs.phar https://phars.phpcodesniffer.com/phpcs.phar
+
+      # PEAR = norme par défaut historique de phpcs (3.x) ; PSR1/PSR12 = conventions du TD5
+      - name: Lint norme de base (PEAR)
+        run: php phpcs.phar --standard=PEAR src public
+
+      - name: Lint PSR1 et PSR12
+        run: php phpcs.phar --standard=PSR1,PSR12 src public
