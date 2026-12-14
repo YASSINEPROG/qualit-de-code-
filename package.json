@@ -1,0 +1,11 @@
+{
+  "name": "qualite-de-code-e2e",
+  "private": true,
+  "scripts": {
+    "test:e2e": "testcafe \"chrome:headless\" tests/e2e/ --app \"php -S localhost:8000 -t public\" --app-init-delay 2000",
+    "test:e2e:visible": "testcafe chrome tests/e2e/ --app \"php -S localhost:8000 -t public\" --app-init-delay 2000"
+  },
+  "devDependencies": {
+    "testcafe": "^3.7.0"
+  }
+}

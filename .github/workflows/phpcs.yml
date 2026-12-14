@@ -59,3 +59,30 @@ jobs:
         with:
           name: rapport-couverture
           path: coverage/
+
+  # TD8 : tests end-to-end TestCafe (formulaire nom -> MAJUSCULES)
+  e2e:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - run: npm ci
+
+      - name: Tests TestCafe (Chrome headless)
+        run: npx testcafe "chrome:headless --no-sandbox" tests/e2e/ --app "php -S localhost:8000 -t public" --app-init-delay 2000 -s path=screenshots,takeOnFails=true
+
+      - name: Captures d'ecran en cas d'echec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-testcafe
+          path: screenshots/
